@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowUpRight, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { getAuthMode } from "@/lib/auth-mode";
 import { captureClientEvent } from "@/client/lib/posthog";
 import {
@@ -10,12 +10,11 @@ import {
 import { CopyButton } from "@/client/features/ai-mcp/SetupControls";
 import { AgentList } from "@/client/features/ai-mcp/AgentList";
 
-const DOCS_URL = "https://openseo.so/docs/agent-setup";
-const COACH_DOCS_URL = "https://openseo.so/docs/skills/seo-coach";
+// Nombre con el que el agente registra la conexión MCP (nunca "openseo").
+const MCP_SERVER_NAME = "seo-planetaprime";
 // Type 1 skills call PlanetaSEO's MCP tools for live project data; type 2 skills
 // are methodology only (no tool calls), so they also work as a downloadable
-// guide. Our own skills have no page on the upstream docs site, so they link
-// to their source file on the fork instead.
+// guide. Every skill links to its source file on the fork.
 type SkillEntry = {
   name: string;
   blurb: string;
@@ -109,25 +108,29 @@ export const Route = createFileRoute("/_app/ai")({
 function AiPage() {
   const origin =
     typeof window === "undefined"
-      ? "https://app.openseo.so"
+      ? "https://seo.planetaprime.com"
       : window.location.origin;
   const mcpUrl = `${origin}/mcp`;
+  const claudeCodeCommand = `claude mcp add --transport http ${MCP_SERVER_NAME} ${mcpUrl}`;
   const prompt = getAgentSetupPrompt(origin);
   const [tab, setTab] = useState<"setup" | "skills">("setup");
 
   return (
     <div className="h-full overflow-auto bg-base-100 px-4 py-12 md:px-6 md:py-16 pb-24 md:pb-12">
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-2xl font-semibold tracking-tight">Agent setup</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Conecta tu agente
+        </h1>
         <p className="mt-3 text-pretty text-sm leading-relaxed text-base-content/70">
-          The most powerful way to use PlanetaSEO is through the AI agent you
-          already use. Set it up once, then ask it anything.
+          La forma más potente de usar PlanetaSEO es a través del agente de IA
+          que ya usas (Claude, Cursor, Codex…). Lo conectas una vez y después le
+          preguntas lo que quieras.
         </p>
 
         <div role="tablist" className="tabs tabs-border mt-8 w-fit">
           {(
             [
-              ["setup", "Set up your agent"],
+              ["setup", "Conectar tu agente"],
               ["skills", "Skills"],
             ] as const
           ).map(([id, label]) => (
@@ -148,70 +151,122 @@ function AiPage() {
           <>
             <div className="mt-6 space-y-5">
               <section className="rounded-xl border border-base-300 p-5 sm:p-6">
-                <h2 className="text-base font-semibold">Set up your agent</h2>
+                <h2 className="text-base font-semibold">Conecta tu agente</h2>
                 <p className="mt-2 text-sm leading-relaxed text-base-content/60">
-                  Paste the setup prompt into your agent to connect PlanetaSEO and
-                  install its SEO skills. It will guide you through any manual
-                  steps.
+                  Pega el prompt de configuración en tu agente para conectar
+                  PlanetaSEO e instalar sus skills de SEO. Él te guiará en los
+                  pasos que tengas que hacer a mano.
                 </p>
                 <AgentList />
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 [&>button]:h-11 [&>button]:gap-2 [&>button]:text-sm">
                   <CopyButton
                     primary
                     value={prompt}
-                    label="Copy setup prompt"
-                    successMessage="Setup prompt copied"
+                    label="Copiar prompt de configuración"
+                    successMessage="Prompt de configuración copiado"
                     onCopy={() => captureClientEvent("mcp:setup_prompt_copy")}
                   />
                   <a
-                    href={`${DOCS_URL}#set-up-your-agent`}
-                    target="_blank"
-                    rel="noreferrer"
+                    href="#conexion-manual"
                     className="inline-flex items-center gap-1 text-sm text-base-content/60 underline decoration-base-content/25 underline-offset-4 hover:text-base-content"
                   >
-                    Setup instructions
-                    <ArrowUpRight className="size-3.5" />
+                    Conexión manual
                   </a>
                 </div>
                 <p className="mt-5 border-t border-base-300 pt-4 text-sm leading-relaxed text-base-content/60">
-                  Once connected, ask your agent to use{" "}
+                  Una vez conectado, pide a tu agente que use{" "}
                   <a
-                    href={COACH_DOCS_URL}
+                    href={`${FORK_SKILLS_URL}/seo-coach/SKILL.md`}
                     target="_blank"
                     rel="noreferrer"
                     className="text-base-content underline decoration-base-content/25 underline-offset-4 hover:decoration-base-content"
                   >
                     SEO Coach
                   </a>{" "}
-                  to help you choose what to do next.
+                  para decidir qué hacer a continuación.
                 </p>
               </section>
 
               <section className="rounded-xl border border-base-300 p-5 sm:p-6">
-                <h2 className="text-base font-semibold">Update your skills</h2>
+                <h2 className="text-base font-semibold">Actualiza tus skills</h2>
                 <p className="mt-2 text-sm leading-relaxed text-base-content/60">
-                  Already connected? Paste the update prompt into your agent to
-                  get the latest PlanetaSEO skills while preserving your connection
-                  settings and personal edits.
+                  ¿Ya estás conectado? Pega el prompt de actualización en tu
+                  agente para tener las últimas skills de PlanetaSEO sin perder
+                  tu conexión ni tus cambios personales.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 [&>button]:h-11 [&>button]:gap-2 [&>button]:text-sm">
                   <CopyButton
                     primary
                     value={agentUpdatePrompt}
-                    label="Copy update prompt"
-                    successMessage="Update prompt copied"
+                    label="Copiar prompt de actualización"
+                    successMessage="Prompt de actualización copiado"
                     onCopy={() => captureClientEvent("mcp:update_prompt_copy")}
                   />
-                  <a
-                    href={`${DOCS_URL}#update-your-skills`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-sm text-base-content/60 underline decoration-base-content/25 underline-offset-4 hover:text-base-content"
-                  >
-                    Update instructions
-                    <ArrowUpRight className="size-3.5" />
-                  </a>
                 </div>
+              </section>
+
+              <section
+                id="conexion-manual"
+                className="scroll-mt-6 rounded-xl border border-base-300 p-5 sm:p-6"
+              >
+                <h2 className="text-base font-semibold">Conexión manual</h2>
+                <p className="mt-2 text-sm leading-relaxed text-base-content/60">
+                  Si prefieres conectar a mano, el servidor MCP de esta
+                  instancia es{" "}
+                  <code className="font-mono text-base-content/80">{mcpUrl}</code>
+                  . Te recomendamos llamar a la conexión{" "}
+                  <code className="font-mono text-base-content/80">
+                    {MCP_SERVER_NAME}
+                  </code>
+                  . La primera vez, tu agente abrirá el navegador para que
+                  inicies sesión y apruebes el acceso.
+                </p>
+                <ul className="mt-4 space-y-4 text-sm leading-relaxed text-base-content/70">
+                  <li>
+                    <p className="font-medium text-base-content">Claude Code</p>
+                    <p className="mt-1 text-base-content/60">
+                      Ejecuta este comando y después escribe{" "}
+                      <code className="font-mono">/mcp</code> para iniciar
+                      sesión.
+                    </p>
+                    <div className="mt-2 flex items-center gap-2">
+                      <code className="min-w-0 flex-1 overflow-x-auto rounded bg-base-200 px-2.5 py-2 font-mono text-xs">
+                        {claudeCodeCommand}
+                      </code>
+                      <CopyButton
+                        value={claudeCodeCommand}
+                        successMessage="Comando copiado"
+                        iconOnly
+                        onCopy={() => captureClientEvent("mcp:setup_command_copy")}
+                      />
+                    </div>
+                  </li>
+                  <li>
+                    <p className="font-medium text-base-content">
+                      Claude (web y escritorio)
+                    </p>
+                    <p className="mt-1 text-base-content/60">
+                      Ajustes → Conectores → Añadir conector personalizado.
+                      Nombre «{MCP_SERVER_NAME}» y, como URL, la del servidor
+                      MCP de arriba.
+                    </p>
+                  </li>
+                  <li>
+                    <p className="font-medium text-base-content">
+                      Cursor, Codex y otros clientes
+                    </p>
+                    <p className="mt-1 text-base-content/60">
+                      Añade un servidor MCP remoto con la URL de arriba. Si el
+                      cliente no admite el inicio de sesión automático, crea una
+                      clave en{" "}
+                      <Link to="/settings" className="link">
+                        Ajustes → API keys
+                      </Link>{" "}
+                      y envíala como{" "}
+                      <code className="font-mono">Authorization: Bearer</code>.
+                    </p>
+                  </li>
+                </ul>
               </section>
             </div>
 
@@ -219,29 +274,21 @@ function AiPage() {
               <div className="alert alert-warning mt-8 text-sm" role="alert">
                 <ShieldAlert className="size-4 shrink-0" />
                 <span>
-                  This instance is behind Cloudflare Access. MCP clients cannot
-                  connect until Managed OAuth is enabled on your Access
-                  application.{" "}
-                  <a
-                    href="https://openseo.so/docs/self-hosting/cloudflare#connect-the-mcp-server-through-cloudflare-access"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="link font-medium"
-                  >
-                    Setup guide
-                  </a>
+                  Esta instancia está detrás de Cloudflare Access. Los clientes
+                  MCP no podrán conectarse hasta que actives Managed OAuth en tu
+                  aplicación de Access.
                 </span>
               </div>
             ) : null}
 
             <div className="mt-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-base-300 pt-5 text-xs text-base-content/55">
               <span>
-                MCP server URL for this instance:{" "}
+                URL del servidor MCP de esta instancia:{" "}
                 <code className="font-mono text-base-content/80">{mcpUrl}</code>
               </span>
               <CopyButton
                 value={mcpUrl}
-                successMessage="MCP URL copied"
+                successMessage="URL del MCP copiada"
                 onCopy={() => captureClientEvent("mcp:setup_url_copy")}
               />
             </div>
@@ -272,7 +319,7 @@ function AiPage() {
                         <a
                           href={
                             skill.href ??
-                            `https://openseo.so/docs/skills/${skill.name}`
+                            `${FORK_SKILLS_URL}/${skill.name}/SKILL.md`
                           }
                           target="_blank"
                           rel="noreferrer"

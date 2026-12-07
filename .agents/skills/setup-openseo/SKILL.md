@@ -17,7 +17,7 @@ docs site to link to. Everything needed lives at this one origin and in this one
 
 ## 2. Connect MCP
 
-- Add `https://app.openseo.so/mcp` as an MCP server using this agent's native flow (settings, config file, or CLI command — whichever it supports).
+- Add `https://app.openseo.so/mcp` as an MCP server named exactly `seo-planetaprime` (never `openseo`), using this agent's native flow (settings, config file, or CLI command — whichever it supports).
 - Check the installed client's help before running commands.
 
 ## 3. Install the skills

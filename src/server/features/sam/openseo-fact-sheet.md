@@ -90,8 +90,10 @@ PlanetaSEO exposes an MCP server so compatible AI clients can call PlanetaSEO to
 MCP endpoint:
 
 ```txt
-https://app.openseo.so/mcp
+https://seo.planetaprime.com/mcp
 ```
+
+Step-by-step connection instructions (Claude Code command, Claude.ai/Claude Desktop connector, other clients, API keys) are in the app under "Agente" (`https://seo.planetaprime.com/ai`). Recommended connection name: `seo-planetaprime`.
 
 The first MCP connection sends the user through PlanetaSEO login and authorization. After authorization, the MCP client can call PlanetaSEO tools with the project context and account scopes the user approved.
 

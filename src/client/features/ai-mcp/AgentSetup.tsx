@@ -15,7 +15,7 @@ export function AgentSetup({
 }) {
   const prompt = getAgentSetupPrompt(
     typeof window === "undefined"
-      ? "https://app.openseo.so"
+      ? "https://seo.planetaprime.com"
       : window.location.origin,
   );
 

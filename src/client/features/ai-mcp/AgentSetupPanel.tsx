@@ -1,8 +1,9 @@
+import { Link } from "@tanstack/react-router";
 import { Package } from "lucide-react";
 import { CopyButton } from "./SetupControls";
 
 export const AGENT_SETUP_DESCRIPTION =
-  "Paste this prompt into your agent to automatically configure PlanetaSEO for you.";
+  "Pega este prompt en tu agente para que configure PlanetaSEO por ti.";
 
 export function AgentSetupPanel({
   prompt,
@@ -19,9 +20,9 @@ export function AgentSetupPanel({
             <Package className="size-5 text-base-content/70" />
           </span>
           <div>
-            <p className="text-sm font-medium">PlanetaSEO plugin</p>
+            <p className="text-sm font-medium">Plugin de PlanetaSEO</p>
             <p className="mt-1 text-xs text-base-content/55">
-              MCP connection + SEO skills
+              Conexión MCP + skills de SEO
             </p>
           </div>
         </div>
@@ -29,21 +30,20 @@ export function AgentSetupPanel({
           <CopyButton
             primary
             value={prompt}
-            label="Copy setup prompt"
-            successMessage="Setup prompt copied"
+            label="Copiar prompt de configuración"
+            successMessage="Prompt de configuración copiado"
             onCopy={onCopy}
           />
         </div>
       </div>
       <div className="mt-4 text-center">
-        <a
-          href="https://openseo.so/docs/agent-setup"
-          target="_blank"
-          rel="noreferrer"
+        <Link
+          to="/ai"
+          hash="conexion-manual"
           className="text-xs text-base-content/60 underline decoration-base-content/25 underline-offset-4 hover:text-base-content"
         >
-          Manual setup
-        </a>
+          Conexión manual
+        </Link>
       </div>
     </>
   );

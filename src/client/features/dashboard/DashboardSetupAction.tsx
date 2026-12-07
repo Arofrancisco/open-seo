@@ -77,7 +77,7 @@ export function DashboardSetupAction({
         <AgentSetupPanel
           prompt={getAgentSetupPrompt(
             typeof window === "undefined"
-              ? "https://app.openseo.so"
+              ? "https://seo.planetaprime.com"
               : window.location.origin,
           )}
           onCopy={() =>
