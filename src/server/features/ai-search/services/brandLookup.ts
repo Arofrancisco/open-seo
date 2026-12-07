@@ -9,6 +9,7 @@ import {
   type LlmPlatform,
 } from "@/server/lib/dataforseo";
 import { AppError } from "@/server/lib/errors";
+import { consumeAiLookupBudget } from "@/server/features/ai-search/aiLookupDailyLimit";
 import { buildCacheKey, getCached, setCached } from "@/server/lib/r2-cache";
 import {
   resolveCompetitorGroups,
@@ -100,6 +101,10 @@ export async function getBrandLookup(
       resolvedTarget: researchTarget?.display ?? detected.value,
     };
   }
+
+  // Cache miss: from here on the lookup costs real money, so it counts against
+  // the organization's daily AI lookup cap. Cache hits above never do.
+  await consumeAiLookupBudget(billingCustomer.organizationId);
 
   const dataforseo = createDataforseoClient(billingCustomer);
 

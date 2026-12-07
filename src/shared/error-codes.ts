@@ -16,6 +16,7 @@ const ERROR_CODES = [
   "AI_SEARCH_BILLING_ISSUE",
   "DATAFORSEO_AUTH_FAILED",
   "RATE_LIMITED",
+  "AI_LOOKUP_DAILY_LIMIT",
   "UPSTREAM_UNAVAILABLE",
   "CONFLICT",
   "INTERNAL_ERROR",
@@ -30,6 +31,8 @@ const NON_REPORTABLE_ERROR_CODES = new Set<ErrorCode>([
   // External throttling (Google Analytics quota, Autumn, DataForSEO): expected
   // and transient, and nothing in the app can act on it.
   "RATE_LIMITED",
+  // Tope diario propio de consultas de IA: esperado, la app no puede arreglarlo.
+  "AI_LOOKUP_DAILY_LIMIT",
   "NOT_FOUND",
   "PAYMENT_REQUIRED",
   "INSUFFICIENT_CREDITS",

@@ -44,6 +44,13 @@ vi.mock("@/server/lib/dataforseo", () => {
 
 vi.mock("@/server/lib/r2-cache", () => cacheMock);
 
+const { consumeBudgetMock } = vi.hoisted(() => ({
+  consumeBudgetMock: vi.fn(async () => undefined),
+}));
+vi.mock("@/server/features/ai-search/aiLookupDailyLimit", () => ({
+  consumeAiLookupBudget: consumeBudgetMock,
+}));
+
 import { getBrandLookup } from "./brandLookup";
 import { shapeResult, type ShapeArgs } from "./brandLookupShaping";
 import { resolveCompetitorGroups } from "./shareOfVoice";
@@ -236,6 +243,32 @@ describe("getBrandLookup", () => {
         competitors: "adidas",
       }),
     );
+    expect(
+      dataforseoClientMock.aiSearch.aggregatedMetrics,
+    ).not.toHaveBeenCalled();
+    // A cache hit costs nothing, so it must not count against the daily cap.
+    expect(consumeBudgetMock).not.toHaveBeenCalled();
+  });
+
+  it("stops before any paid call when the daily AI lookup cap is reached", async () => {
+    resetBrandLookupMocks();
+    consumeBudgetMock.mockRejectedValueOnce(
+      new AppError("AI_LOOKUP_DAILY_LIMIT"),
+    );
+
+    await expect(
+      getBrandLookup(
+        {
+          projectId: "project_123",
+          query: "acme.com",
+          competitors: [],
+          locationCode: 2840,
+          languageCode: "en",
+        },
+        billingCustomer,
+      ),
+    ).rejects.toMatchObject({ code: "AI_LOOKUP_DAILY_LIMIT" });
+    expect(consumeBudgetMock).toHaveBeenCalledWith("org_123");
     expect(
       dataforseoClientMock.aiSearch.aggregatedMetrics,
     ).not.toHaveBeenCalled();

@@ -25,6 +25,8 @@ const STANDARD_MESSAGES: Record<ErrorCode, string> = {
   DATAFORSEO_AUTH_FAILED:
     "DataForSEO rejected the API key. Check that DATAFORSEO_API_KEY is the base64 of your DataForSEO login:password.",
   RATE_LIMITED: "Too many requests. Please wait and try again.",
+  AI_LOOKUP_DAILY_LIMIT:
+    "Has alcanzado el límite diario de consultas de IA de tu organización. Se renueva mañana; las consultas repetidas de las últimas 24 horas no cuentan.",
   UPSTREAM_UNAVAILABLE:
     "The data provider is temporarily unavailable. Please retry in a moment.",
   CONFLICT: "This request conflicts with existing data.",
