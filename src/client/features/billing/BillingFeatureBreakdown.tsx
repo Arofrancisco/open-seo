@@ -136,12 +136,17 @@ export function getBillingFeatureBreakdownRows(
   );
 }
 
-export function BillingFeatureBreakdown() {
-  const eventsQuery = useQuery({
+/** Eventos de uso de los últimos 30 días; lo comparten los dos desgloses. */
+export function useBillingUsageEvents() {
+  return useQuery({
     queryKey: ["billing", "usage-events", BILLING_USAGE_FEATURE_IDS, "30d"],
     queryFn: () => getBillingUsageEvents({ data: getLast30DayUsageRange() }),
     staleTime: 60_000,
   });
+}
+
+export function BillingFeatureBreakdown() {
+  const eventsQuery = useBillingUsageEvents();
 
   const rows = getBillingFeatureBreakdownRows(eventsQuery.data ?? []);
   const total = rows.reduce((sum, row) => sum + row.usd, 0);

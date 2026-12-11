@@ -252,6 +252,8 @@ export async function trackUsageCreditSpend(args: {
   const properties = {
     currency: "USD",
     creditFeature: args.creditFeature,
+    // La pantalla de facturación agrupa el uso por proyecto con esto.
+    projectId: args.customer.projectId,
     totalCostUsd,
     totalCostCredits,
     ...args.properties,

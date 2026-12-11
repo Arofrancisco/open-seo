@@ -9,6 +9,7 @@ import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { buildCheckoutSuccessUrl } from "@/client/features/billing/checkout-url";
 import { BillingUsageChart } from "@/client/features/billing/BillingUsageChart";
 import { BillingFeatureBreakdown } from "@/client/features/billing/BillingFeatureBreakdown";
+import { BillingProjectBreakdown } from "@/client/features/billing/BillingProjectBreakdown";
 import {
   parseTopUpAmount,
   TOP_UP_DEFAULT_EUR,
@@ -355,6 +356,9 @@ function BillingPage() {
 
       {/* Per-feature usage breakdown */}
       <BillingFeatureBreakdown />
+
+      {/* Uso por proyecto (= cliente) */}
+      <BillingProjectBreakdown />
 
       {error ? <p className="text-sm text-error">{error}</p> : null}
 
