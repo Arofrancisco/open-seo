@@ -83,7 +83,15 @@ type ExportTable = { headers: string[]; rows: (string | number | null)[][] };
 
 export function keywordsToTable(rows: KeywordRow[]): ExportTable {
   return {
-    headers: ["Keyword", "Rank", "Volume", "Traffic", "CPC", "URL", "Score"],
+    headers: [
+      "Keyword",
+      "Rank",
+      "Volume",
+      "Traffic",
+      "CPC (USD)",
+      "URL",
+      "Score",
+    ],
     rows: rows.map((row) => [
       row.keyword,
       row.position,

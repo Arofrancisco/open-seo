@@ -5,6 +5,12 @@ import { describe, expect, it, vi } from "vitest";
 import { DomainPagesTable } from "./DomainPagesTable";
 import { DomainKeywordsTable } from "./DomainKeywordsTable";
 
+// El tipo de cambio del CPC viene de una consulta al servidor; aquí no hay
+// proveedor de consultas, así que se muestra en dólares.
+vi.mock("@/client/features/currency/useCpcRate", () => ({
+  useCpcRate: () => null,
+}));
+
 const tableProps = {
   domain: "zumvu.com",
   sortMode: "traffic" as const,

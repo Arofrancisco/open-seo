@@ -1,6 +1,7 @@
 import type { KeywordResearchRow } from "@/types/keywords";
 import { formatNumber, scoreTierClass } from "../utils";
 import { IntentBadge } from "./IntentBadge";
+import { CpcValue } from "@/client/features/currency/CpcValue";
 export { SerpAnalysisCard } from "./SerpAnalysisCard";
 
 export type { SortDir, SortField } from "./DisplayPrimitives";
@@ -32,7 +33,7 @@ export function OverviewStats({ keyword }: { keyword: KeywordResearchRow }) {
         <div className="flex items-center gap-1.5">
           <span className="text-base-content/50">CPC</span>
           <span className="font-semibold tabular-nums">
-            {keyword.cpc == null ? "-" : `$${keyword.cpc.toFixed(2)}`}
+            <CpcValue usd={keyword.cpc} />
           </span>
         </div>
         <div className="flex items-center gap-1.5">

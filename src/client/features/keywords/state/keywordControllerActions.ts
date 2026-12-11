@@ -15,7 +15,7 @@ import type { KeywordResearchControllerInput } from "./useKeywordResearchControl
 export const KEYWORD_RESEARCH_HEADERS = [
   "Keyword",
   "Volume",
-  "CPC",
+  "CPC (USD)",
   "Competition",
   "Score",
   "Intent",

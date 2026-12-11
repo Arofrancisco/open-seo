@@ -1,4 +1,7 @@
 import { useMemo } from "react";
+import { CpcValue } from "@/client/features/currency/CpcValue";
+import { useCpcRate } from "@/client/features/currency/useCpcRate";
+import { cpcHelpText } from "@/client/lib/money";
 import {
   createColumnHelper,
   type ColumnDef,
@@ -49,6 +52,7 @@ export function KeywordResearchDesktopTable({
   handleRowClick,
 }: Props) {
   const selectAnchorRef = useSelectionAnchor();
+  const cpcRate = useCpcRate();
   const rowSelection = useMemo<RowSelectionState>(
     () =>
       Object.fromEntries(
@@ -105,7 +109,7 @@ export function KeywordResearchDesktopTable({
         header: () => (
           <SortHeader
             label="CPC"
-            helpText="Cost per click in USD."
+            helpText={cpcHelpText(cpcRate)}
             field="cpc"
             current={sortField}
             dir={sortDir}
@@ -113,10 +117,7 @@ export function KeywordResearchDesktopTable({
             className="justify-end"
           />
         ),
-        cell: ({ getValue }) => {
-          const value = getValue();
-          return value == null ? "-" : value.toFixed(2);
-        },
+        cell: ({ getValue }) => <CpcValue usd={getValue()} />,
         meta: {
           headerClassName: "text-right",
           cellClassName:
@@ -169,7 +170,7 @@ export function KeywordResearchDesktopTable({
         },
       }),
     ],
-    [selectAnchorRef, sortDir, sortField, toggleSort],
+    [cpcRate, selectAnchorRef, sortDir, sortField, toggleSort],
   );
   const table = useAppTable({
     data: filteredRows,

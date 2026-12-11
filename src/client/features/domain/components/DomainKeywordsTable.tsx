@@ -20,6 +20,9 @@ import type {
   KeywordRow,
   SortOrder,
 } from "@/client/features/domain/types";
+import { CpcValue } from "@/client/features/currency/CpcValue";
+import { cpcHelpText } from "@/client/lib/money";
+import { useCpcRate } from "@/client/features/currency/useCpcRate";
 
 type Props = {
   domain: string;
@@ -46,6 +49,7 @@ function DomainKeywordsTableComponent({
 }: Props) {
   const renderStarted = performance.now();
   const selectAnchorRef = useSelectionAnchor();
+  const cpcRate = useCpcRate();
   const rowSelection = useMemo<RowSelectionState>(
     () =>
       Object.fromEntries(
@@ -99,15 +103,14 @@ function DomainKeywordsTableComponent({
         header: () => (
           <SortableHeader
             label="CPC"
-            helpText="Cost per click in USD."
+            helpText={cpcHelpText(cpcRate)}
             isActive={sortMode === "cpc"}
             order={currentSortOrder}
             onClick={() => onSortClick("cpc")}
           />
         ),
         cell: ({ getValue }) => {
-          const value = getValue();
-          return value == null ? "-" : `$${value.toFixed(2)}`;
+          return <CpcValue usd={getValue()} />;
         },
       }),
       keywordColumnHelper.display({
@@ -137,7 +140,7 @@ function DomainKeywordsTableComponent({
         cell: ({ getValue }) => <DifficultyBadge value={getValue()} />,
       }),
     ],
-    [currentSortOrder, domain, onSortClick, selectAnchorRef, sortMode],
+    [cpcRate, currentSortOrder, domain, onSortClick, selectAnchorRef, sortMode],
   );
   const table = useAppTable({
     data: rows,

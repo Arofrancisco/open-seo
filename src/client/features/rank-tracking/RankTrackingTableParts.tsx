@@ -8,6 +8,7 @@ import type {
   RankTrackingDeviceResult,
   RankTrackingRow,
 } from "@/types/schemas/rank-tracking";
+import { CpcValue } from "@/client/features/currency/CpcValue";
 
 const FEATURE_SHORT_LABELS: Record<string, string> = {
   featured_snippet: "FS",
@@ -157,7 +158,11 @@ export function DifficultyCell({ value }: { value: number | null }) {
 
 export function CpcCell({ value }: { value: number | null }) {
   if (value == null) return <span className="text-base-content/40">-</span>;
-  return <span className="font-mono text-sm">${value.toFixed(2)}</span>;
+  return (
+    <span className="font-mono text-sm">
+      <CpcValue usd={value} />
+    </span>
+  );
 }
 
 /** Numeric change for CSV export — numbers bypass the CSV formula-injection sanitizer */
@@ -183,7 +188,7 @@ export function buildRankTrackingExport(
       ? `Local volume (${formatLocationLabel(locationName, 2)})`
       : "Volume",
     "KD",
-    "CPC",
+    "CPC (USD)",
     ...(showDesktop
       ? [
           "Desktop Position",

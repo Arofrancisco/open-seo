@@ -22,6 +22,7 @@ import {
   formatSavedKeywordDate,
   formatSavedKeywordNumber,
 } from "./savedKeywordsUtils";
+import { CpcValue } from "@/client/features/currency/CpcValue";
 
 const columnHelper = createColumnHelper<SavedKeywordRow>();
 
@@ -63,8 +64,7 @@ export function SavedKeywordsTable({
       columnHelper.accessor("cpc", {
         header: ({ column }) => <SortableHeader column={column} label="CPC" />,
         cell: ({ getValue }) => {
-          const value = getValue();
-          return value == null ? "-" : `$${value.toFixed(2)}`;
+          return <CpcValue usd={getValue()} />;
         },
       }),
       columnHelper.accessor("competition", {
