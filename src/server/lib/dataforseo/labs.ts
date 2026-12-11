@@ -180,6 +180,7 @@ export async function fetchKeywordSuggestions(input: {
   languageCode: string;
   limit: number;
   includeClickstreamData?: boolean;
+  filters?: unknown[];
 }): Promise<DataforseoApiResponse<LabsKeywordDataItem[]>> {
   const response = await dataforseoPost<
     DataforseoItemsTask<LabsKeywordDataItem>
@@ -194,6 +195,7 @@ export async function fetchKeywordSuggestions(input: {
       include_seed_keyword: true,
       ignore_synonyms: false,
       exact_match: false,
+      filters: input.filters,
     },
   ]);
   const task = assertOk(response);

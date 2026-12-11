@@ -12,6 +12,12 @@ import type { KeywordResearchRow } from "@/types/keywords";
 import type { ResolvedResearchKeywordsInput } from "@/types/schemas/keywords";
 import { z } from "zod";
 import { getKeywordDataProvider } from "@/shared/keyword-locations";
+import {
+  hasKeywordWildcard,
+  keywordWildcardError,
+  wildcardAnchor,
+} from "@/shared/keyword-wildcard";
+import { escapeLikeTerm, joinClauses } from "@/server/lib/dataforseo/filters";
 import { type EnrichedKeyword, normalizeKeyword } from "./helpers";
 import {
   fetchGoogleAdsResearchRows,
@@ -97,6 +103,7 @@ async function fetchRowsFromSource(
   seedKeyword: string,
   billingCustomer: BillingCustomerContext,
   creditFeature?: CreditFeature,
+  filters?: unknown[],
 ): Promise<EnrichedKeyword[]> {
   return fetchResearchRowsBySource(
     {
@@ -106,6 +113,7 @@ async function fetchRowsFromSource(
       languageCode: input.languageCode,
       resultLimit: input.resultLimit,
       includeClickstreamData: input.clickstream,
+      filters,
       creditFeature,
     },
     billingCustomer,
@@ -170,6 +178,58 @@ async function fetchAutoRows(
       requestedMode: "auto",
       threshold: MIN_NON_SEED_FOR_AUTO,
       sourceAttempts: attempts,
+    },
+  };
+}
+
+/**
+ * "best * for dogs": suggestions (keywords containing a phrase) for the
+ * anchor "for dogs", filtered by DataForSEO before it applies the limit, so
+ * every row matches. A bare `%` at either end would let "seo" match "seoul",
+ * so the pattern is pinned to word boundaries with four `like` conditions.
+ */
+async function fetchWildcardRows(
+  input: ResolvedResearchKeywordsInput,
+  seedKeyword: string,
+  billingCustomer: BillingCustomerContext,
+  creditFeature?: CreditFeature,
+): Promise<ResearchResult> {
+  const pattern = seedKeyword
+    .replace(/\s+/g, " ")
+    .replace(/\*+/g, "*")
+    .split("*")
+    .map(escapeLikeTerm)
+    .join("%");
+  const filters = joinClauses(
+    [pattern, `${pattern} %`, `% ${pattern}`, `% ${pattern} %`].map((value) => [
+      "keyword",
+      "like",
+      value,
+    ]),
+    "or",
+  );
+  const rows = await fetchRowsFromSource(
+    "suggestions",
+    input,
+    wildcardAnchor(seedKeyword),
+    billingCustomer,
+    creditFeature,
+    filters,
+  );
+  return {
+    rows,
+    source: "suggestions",
+    usedFallback: false,
+    diagnostics: {
+      requestedMode: "suggestions",
+      threshold: MIN_NON_SEED_FOR_AUTO,
+      sourceAttempts: [
+        {
+          source: "suggestions",
+          rowCount: rows.length,
+          nonSeedCount: rows.length,
+        },
+      ],
     },
   };
 }
@@ -299,14 +359,20 @@ export async function research(
   }
 
   const seedKeyword = uniqueKeywords[0];
+  const wildcardError = keywordWildcardError(seedKeyword, input.locationCode);
+  if (wildcardError) throw new AppError("VALIDATION_ERROR", wildcardError);
+  const wildcard = hasKeywordWildcard(seedKeyword);
   const provider = getKeywordDataProvider(input.locationCode);
   // Labs source modes and clickstream refinement don't exist for
   // Google-Ads-served countries; collapse both so equivalent requests share
-  // one cache entry.
+  // one cache entry. A wildcard always runs one filtered suggestions call,
+  // whatever mode was asked for.
   const effectiveInput: ResolvedResearchKeywordsInput =
     provider === "google_ads"
       ? { ...input, mode: "auto", clickstream: false }
-      : input;
+      : wildcard
+        ? { ...input, mode: "suggestions" }
+        : input;
   const mode = effectiveInput.mode ?? "auto";
   const cacheKey = await buildResearchCacheKey(
     effectiveInput,
@@ -325,28 +391,34 @@ export async function research(
     return cached;
   }
 
-  const result =
-    provider === "google_ads"
-      ? await fetchGoogleAdsRows(
+  const result = wildcard
+    ? await fetchWildcardRows(
           effectiveInput,
           seedKeyword,
           billingCustomer,
           creditFeature,
         )
-      : mode === "auto"
-        ? await fetchAutoRows(
+      : provider === "google_ads"
+        ? await fetchGoogleAdsRows(
             effectiveInput,
             seedKeyword,
             billingCustomer,
             creditFeature,
           )
-        : await fetchManualRows(
-            mode,
-            effectiveInput,
-            seedKeyword,
-            billingCustomer,
-            creditFeature,
-          );
+        : mode === "auto"
+          ? await fetchAutoRows(
+              effectiveInput,
+              seedKeyword,
+              billingCustomer,
+              creditFeature,
+            )
+          : await fetchManualRows(
+              mode,
+              effectiveInput,
+              seedKeyword,
+              billingCustomer,
+              creditFeature,
+            );
 
   await setCached(cacheKey, result, CACHE_TTL.researchResult);
   persistRows(effectiveInput, result.rows);
